@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seven Mile Beach, Negril - Cartoon Map</title>
+<style>
+  body{margin:0;background:#fff3cf;font-family:"Comic Sans MS","Chalkboard SE","Segoe Print",cursive;display:flex;justify-content:center}
+  svg{width:100%;max-width:1100px;height:auto;display:block}
+  .sign text{font-size:19px;font-weight:bold;fill:#3b2a14}
+  .sign .sub{font-size:13px;font-weight:normal;fill:#5a4630}
+  .wave{animation:bob 3s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+  .boat{animation:sail 6s ease-in-out infinite}
+  @keyframes sail{0%,100%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(12px,6px) rotate(2deg)}}
+</style>
+</head>
+<body>
+<svg id="m" viewBox="0 0 1100 1900" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="waves" width="60" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 20 q15 -14 30 0 t30 0" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+    </pattern>
+    <linearGradient id="sea" x1="0" x2="1"><stop offset="0" stop-color="#1fa8d8"/><stop offset="1" stop-color="#6fd6e8"/></linearGradient>
+    <linearGradient id="shallow" x1="0" x2="1"><stop offset="0" stop-color="#6fd6e8" stop-opacity="0"/><stop offset="1" stop-color="#9fe8e0"/></linearGradient>
+  </defs>
+  <rect width="1100" height="1900" fill="#7fd36b"/>
+  <g id="scene"></g>
+</svg>
+<script>
+var NS='http://www.w3.org/2000/svg';
+var scene=document.getElementById('scene');
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);(parent||scene).appendChild(e);return e;}
+function txt(s,x,y,attrs,parent){var t=el('text',attrs||{},parent);t.setAttribute('x',x);t.setAttribute('y',y);t.textContent=s;return t;}
+
+// Resorts, north to south (lat/lon from OpenStreetMap). big = large all-inclusive
+var R=[
+ {n:'Sunset at the Palms',lat:18.3474,big:1,s:'all-inclusive'},
+ {n:'Riu Palace Tropical Bay',lat:18.3457,big:1,s:'all-inclusive'},
+ {n:'Couples Negril',lat:18.3426,big:1,s:'all-inclusive, couples'},
+ {n:'Royalton Negril',lat:18.3409,big:1,s:'all-inclusive'},
+ {n:'Hedonism II',lat:18.3386,big:1,s:'all-inclusive, adults'},
+ {n:'Sandals Negril',lat:18.3351,big:1,s:'all-inclusive, couples'},
+ {n:'The Boardwalk Village',lat:18.3324,s:'hotel'},
+ {n:'Seashore Bay Resort',lat:18.3309,s:'resort'},
+ {n:'Ayurveda Resort',lat:18.3297,s:'wellness resort'},
+ {n:'Azul Beach Resort Negril',lat:18.3282,big:1,s:'all-inclusive'},
+ {n:'Beaches Negril',lat:18.3142,big:1,s:'all-inclusive, families'},
+ {n:'Couples Swept Away',lat:18.3114,big:1,s:'all-inclusive, couples'},
+ {n:'Negril Palms',lat:18.3069,s:'hotel'},
+ {n:'Negril Tree House',lat:18.3055,s:'resort'},
+ {n:'Beachcomber Club',lat:18.3033,s:'resort'},
+ {n:'Idle Awhile',lat:18.3004,s:'villas'},
+ {n:'Charela Inn',lat:18.2999,s:'beachfront inn'},
+ {n:'Grand Pineapple',lat:18.2919,big:1,s:'beach resort'},
+ {n:'Merrils Beach Resort',lat:18.2905,s:'beach resort'},
+ {n:'Legends Beach Hotel',lat:18.2889,s:'hotel'},
+ {n:'Kuyaba',lat:18.2886,s:'beach hotel'},
+ {n:'Bourbon Beach',lat:18.2881,s:'hotel'},
+ {n:'Travellers Beach Resort',lat:18.2847,s:'beach resort'},
+ {n:'Coral Seas Beach Resort',lat:18.2837,s:'beach resort'}
+];
+var WEST=[
+ {n:'Rockhouse Hotel & Spa',s:'cliff-top boutique'},
+ {n:'Tensing Pen',s:'cliffside resort'},
+ {n:'Catcha Falling Star',s:'cliff cottages'}
+];
+
+var LAT_N=18.3500, LAT_S=18.2780, Y0=230, Y1=1500;
+function yOf(l){return Y0+(LAT_N-l)/(LAT_N-LAT_S)*(Y1-Y0);}
+function cx(y){return 300+16*Math.sin(y/60)+6*Math.sin(y/23);}   // wobbly shoreline
+
+// SEA
+var seaPath='M0 0 L'+cx(0)+' 0';
+for(var y=0;y<=1560;y+=10) seaPath+=' L'+cx(y).toFixed(1)+' '+y;
+seaPath+=' L0 1560 Z';
+el('path',{d:seaPath,fill:'url(#sea)'});
+el('path',{d:seaPath,fill:'url(#waves)'});
+// shallow water + sand strip
+var sh='M'+(cx(0)-60)+' 0', sand='M'+cx(0)+' 0';
+for(var y=0;y<=1560;y+=10){sh+=' L'+(cx(y)-60+0).toFixed(1)+' '+y;}
+for(var y=0;y<=1560;y+=10){sand+=' L'+cx(y).toFixed(1)+' '+y;}
+for(var y=1560;y>=0;y-=10){sand+=' L'+(cx(y)+46).toFixed(1)+' '+y;}
+sand+=' Z';
+sh+=' L'+(cx(1560)).toFixed(1)+' 1560 L'+(cx(0)).toFixed(1)+' 0 Z';
+el('path',{d:sh,fill:'url(#shallow)'});
+el('path',{d:sand,fill:'#ffe08a',stroke:'#e6b94d','stroke-width':3,'stroke-linejoin':'round'});
+
+// foam edge
+var foam='M'+cx(0)+' 0';
+for(var y=0;y<=1560;y+=10) foam+=' L'+cx(y).toFixed(1)+' '+y;
+el('path',{d:foam,fill:'none',stroke:'#fff','stroke-width':6,'stroke-dasharray':'2 14','stroke-linecap':'round'});
+
+// jungle blobs
+function tree(x,y,s){var g=el('g',{transform:'translate('+x+','+y+') scale('+s+')'});
+  el('rect',{x:-4,y:0,width:8,height:26,rx:3,fill:'#8a5a2b'},g);
+  el('circle',{cx:0,cy:-6,r:20,fill:'#2f9e44'},g);el('circle',{cx:-14,cy:4,r:14,fill:'#37b24d'},g);el('circle',{cx:14,cy:4,r:14,fill:'#37b24d'},g);}
+function palm(x,y,s,flip){var g=el('g',{transform:'translate('+x+','+y+') scale('+(flip?-s:s)+','+s+')'});
+  el('path',{d:'M0 40 Q-6 10 6 -22',fill:'none',stroke:'#9a6a35','stroke-width':7,'stroke-linecap':'round'},g);
+  [[-34,-8],[-24,-30],[0,-40],[26,-28],[36,-6]].forEach(function(p){el('path',{d:'M6 -22 Q'+(6+p[0]/2)+' '+(-22+p[1]-14)+' '+(6+p[0])+' '+(-22+p[1]+10),fill:'#2fb344',stroke:'#1e8a32','stroke-width':2},g);});
+  el('circle',{cx:4,cy:-18,r:4,fill:'#6b4423'},g);el('circle',{cx:10,cy:-17,r:4,fill:'#6b4423'},g);}
+for(var ty=40;ty<1560;ty+=95){ tree(1040-(ty%3)*18,ty,0.9); tree(930+(ty%5)*10,ty+45,0.7); }
+// palms on the sand
+for(var py=90;py<1500;py+=170){ palm(cx(py)+34,py,0.55,py%2); }
+
+// title banner
+var tb=el('g',{});
+el('rect',{x:300,y:22,width:700,height:150,rx:28,fill:'#ff6b6b',stroke:'#7a1f1f','stroke-width':6},tb);
+el('rect',{x:312,y:34,width:676,height:126,rx:20,fill:'none',stroke:'#fff','stroke-width':3,'stroke-dasharray':'8 8'},tb);
+txt('SEVEN MILE BEACH',650,92,{'text-anchor':'middle','font-size':'54','font-weight':'bold',fill:'#fff3cf',stroke:'#7a1f1f','stroke-width':'1.5'},tb);
+txt('Negril, Jamaica  -  the resort map',650,138,{'text-anchor':'middle','font-size':'26',fill:'#fff'},tb);
+
+// sun
+var sun=el('g',{transform:'translate(110,110)'});
+for(var a=0;a<12;a++){el('line',{x1:0,y1:-62,x2:0,y2:-84,stroke:'#ffd43b','stroke-width':8,'stroke-linecap':'round',transform:'rotate('+(a*30)+')'},sun);}
+el('circle',{r:50,fill:'#ffd43b',stroke:'#f59f00','stroke-width':4},sun);
+el('circle',{cx:-17,cy:-8,r:6,fill:'#5a3a00'},sun);el('circle',{cx:17,cy:-8,r:6,fill:'#5a3a00'},sun);
+el('path',{d:'M-22 12 Q0 34 22 12',fill:'none',stroke:'#5a3a00','stroke-width':5,'stroke-linecap':'round'},sun);
+
+// compass
+var cp=el('g',{transform:'translate(1010,250)'});
+el('circle',{r:44,fill:'#fff8e1',stroke:'#7a5b2e','stroke-width':4},cp);
+el('path',{d:'M0 -40 L9 0 L0 40 L-9 0 Z',fill:'#e03131'},cp);
+el('path',{d:'M-40 0 L0 -9 L40 0 L0 9 Z',fill:'#7a5b2e',opacity:.5},cp);
+txt('N',0,-48,{'text-anchor':'middle','font-size':'22','font-weight':'bold',fill:'#7a1f1f'},cp);
+
+// sea label & critters
+txt('CARIBBEAN SEA',150,760,{'text-anchor':'middle','font-size':'34','font-weight':'bold',fill:'#e8fbff',opacity:'.85',transform:'rotate(-90 150 760)'});
+// boat
+var bt=el('g',{'class':'boat',transform:'translate(120,470)'});
+el('path',{d:'M-50 0 L50 0 L36 26 L-36 26 Z',fill:'#e03131',stroke:'#7a1f1f','stroke-width':4,'stroke-linejoin':'round'},bt);
+el('line',{x1:0,y1:0,x2:0,y2:-70,stroke:'#7a5b2e','stroke-width':5},bt);
+el('path',{d:'M4 -66 L4 -8 L46 -8 Z',fill:'#fff',stroke:'#aaa','stroke-width':3,'stroke-linejoin':'round'},bt);
+// second boat (glass bottom / catamaran)
+var b2=el('g',{'class':'boat',transform:'translate(80,1060) scale(.8)'});
+el('path',{d:'M-50 0 L50 0 L36 26 L-36 26 Z',fill:'#fcc419',stroke:'#7a5b00','stroke-width':4,'stroke-linejoin':'round'},b2);
+el('line',{x1:0,y1:0,x2:0,y2:-70,stroke:'#7a5b2e','stroke-width':5},b2);
+el('path',{d:'M4 -66 L4 -8 L46 -8 Z',fill:'#fff',stroke:'#aaa','stroke-width':3,'stroke-linejoin':'round'},b2);
+// fish
+function fish(x,y,c){var f=el('g',{transform:'translate('+x+','+y+')'});el('ellipse',{rx:22,ry:12,fill:c},f);el('path',{d:'M20 0 L38 -12 L38 12 Z',fill:c},f);el('circle',{cx:-10,cy:-3,r:3,fill:'#222'},f);}
+fish(180,640,'#ff922b');fish(90,880,'#f06595');fish(200,1250,'#845ef7');fish(110,1380,'#ff922b');
+
+// BEACH RESORTS
+var n=R.length, yTop=215, yBot=1480, step=(yBot-yTop)/(n-1);
+R.forEach(function(r,i){
+  var y=yOf(r.lat), sy=yTop+i*step, dx=cx(y)+24;
+  var sx=470, w=r.big?400:360, h=r.big?54:46;
+  var col=r.big?'#ff8fab':'#8ce99a', edge=r.big?'#a61e4d':'#2b8a3e';
+  // leader line
+  el('path',{d:'M'+dx.toFixed(1)+' '+y.toFixed(1)+' C '+(dx+80)+' '+y.toFixed(1)+' '+(sx-80)+' '+sy.toFixed(1)+' '+sx+' '+sy.toFixed(1),fill:'none',stroke:edge,'stroke-width':3,'stroke-dasharray':'3 7','stroke-linecap':'round'});
+  // pin on the sand
+  var pin=el('g',{transform:'translate('+dx.toFixed(1)+','+y.toFixed(1)+')'});
+  el('circle',{r:r.big?11:8,fill:col,stroke:edge,'stroke-width':3},pin);
+  if(r.big) el('path',{d:'M0 -6 L2 -1 L7 -1 L3 2 L5 7 L0 4 L-5 7 L-3 2 L-7 -1 L-2 -1 Z',fill:'#fff'},pin);
+  // sign
+  var g=el('g',{'class':'sign'});
+  el('rect',{x:sx+4,y:sy-h/2+5,width:w,height:h,rx:14,fill:'#000',opacity:.18},g);
+  el('rect',{x:sx,y:sy-h/2,width:w,height:h,rx:14,fill:col,stroke:edge,'stroke-width':4},g);
+  txt(r.n,sx+16,sy-2,{},g);
+  txt(r.s,sx+16,sy+16,{'class':'sub'},g);
+  if(r.big){ el('text',{x:sx+w-30,y:sy+8,'font-size':'26'},g).textContent='★'; g.lastChild.setAttribute('fill','#fff3cf'); }
+});
+
+// NEGRIL TOWN / end of beach
+var ty=yOf(18.2780);
+var tw=el('g',{});
+el('rect',{x:cx(ty)+60,y:ty+22,width:230,height:50,rx:14,fill:'#ffd8a8',stroke:'#a8631a','stroke-width':4},tw);
+txt('NEGRIL TOWN',cx(ty)+76,ty+55,{'font-size':'22','font-weight':'bold',fill:'#5a3300'},tw);
+txt('end of the beach',cx(ty)+60,ty+96,{'font-size':'15',fill:'#3d5a1c'},tw);
+// houses
+for(var i=0;i<4;i++){var hx=cx(ty)+80+i*54,hy=ty+110+(i%2)*12;
+  el('rect',{x:hx,y:hy,width:36,height:28,fill:['#ffa8a8','#a5d8ff','#ffec99','#b2f2bb'][i],stroke:'#555','stroke-width':2},tw);
+  el('path',{d:'M'+(hx-5)+' '+hy+' L'+(hx+18)+' '+(hy-18)+' L'+(hx+41)+' '+hy+' Z',fill:'#c92a2a',stroke:'#555','stroke-width':2},tw);}
+
+// WEST END cliffs
+var wy=1640;
+var cl=el('path',{d:'M0 '+(wy-40)+' L220 '+(wy-40)+' Q260 '+(wy-70)+' 330 '+(wy-50)+' Q390 '+(wy-34)+' 470 '+(wy-52)+' L1100 '+(wy-52)+' L1100 1900 L0 1900 Z',fill:'#b0905a',stroke:'#6b4c1e','stroke-width':5});
+el('path',{d:'M0 '+(wy-40)+' L220 '+(wy-40)+' Q260 '+(wy-70)+' 330 '+(wy-50)+' Q390 '+(wy-34)+' 470 '+(wy-52)+' L1100 '+(wy-52)+' L1100 '+(wy-90)+' L0 '+(wy-90)+' Z',fill:'#7fd36b',stroke:'#6b4c1e','stroke-width':5});
+el('rect',{x:0,y:1560,width:1100,height:10,fill:'none'});
+// sea below beach end continues west of cliffs
+el('rect',{x:0,y:1560,width:200,height:100,fill:'url(#sea)'});
+// lighthouse
+var lh=el('g',{transform:'translate(700,'+(wy-95)+')'});
+el('path',{d:'M-22 90 L-14 0 L14 0 L22 90 Z',fill:'#fff',stroke:'#555','stroke-width':3},lh);
+el('path',{d:'M-18 20 L18 20 L16 36 L-16 36 Z',fill:'#e03131'},lh);
+el('path',{d:'M-19 54 L19 54 L17 70 L-17 70 Z',fill:'#e03131'},lh);
+el('rect',{x:-16,y:-16,width:32,height:16,fill:'#ffd43b',stroke:'#555','stroke-width':3},lh);
+el('path',{d:'M-20 -16 L0 -34 L20 -16 Z',fill:'#e03131',stroke:'#555','stroke-width':3},lh);
+txt('Negril Lighthouse',700,wy+14,{'text-anchor':'middle','font-size':'15',fill:'#fff3cf'});
+
+txt('WEST END CLIFFS',320,1620,{'font-size':'28','font-weight':'bold',fill:'#fff8e1',stroke:'#6b4c1e','stroke-width':'.8'});
+txt('(a few miles south-west of the beach)',320,1646,{'font-size':'15',fill:'#fff8e1'});
+WEST.forEach(function(r,i){
+  var sx=60+i*340, sy=1730, w=310, h=60;
+  var g=el('g',{'class':'sign'});
+  el('rect',{x:sx+4,y:sy-h/2+5,width:w,height:h,rx:14,fill:'#000',opacity:.18},g);
+  el('rect',{x:sx,y:sy-h/2,width:w,height:h,rx:14,fill:'#ffc078',stroke:'#a8631a','stroke-width':4},g);
+  txt(r.n,sx+14,sy-2,{},g); txt(r.s,sx+14,sy+18,{'class':'sub'},g);
+  el('circle',{cx:sx+w/2,cy:sy-h/2-18,r:8,fill:'#ffc078',stroke:'#a8631a','stroke-width':3},g);
+});
+
+// LEGEND
+var lg=el('g',{transform:'translate(60,1810)'});
+el('rect',{x:0,y:0,width:980,height:62,rx:16,fill:'#fff8e1',stroke:'#7a5b2e','stroke-width':4},lg);
+el('circle',{cx:30,cy:31,r:11,fill:'#ff8fab',stroke:'#a61e4d','stroke-width':3},lg);
+txt('Big all-inclusive / major resort',52,38,{'font-size':'17',fill:'#3b2a14'},lg);
+el('circle',{cx:380,cy:31,r:8,fill:'#8ce99a',stroke:'#2b8a3e','stroke-width':3},lg);
+txt('Hotel / boutique / smaller resort',400,38,{'font-size':'17',fill:'#3b2a14'},lg);
+txt('Not to scale. North is up. Order is north to south.',690,38,{'font-size':'14',fill:'#5a4630'},lg);
+</script>
+</body>
+</html>
